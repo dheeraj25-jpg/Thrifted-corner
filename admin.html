@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thrifted Corner · Admin</title>
+  <!-- Poppins & Font Awesome CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ---------- CSS Variables & Reset ---------- */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+    :root {
+      --primary: #1e3c3c;
+      --primary-light: #2a5a5a;
+      --accent: #c9a45c;
+      --accent-light: #e6c88a;
+      --bg: #f4f6f8;
+      --card-bg: #ffffff;
+      --sidebar-bg: #1e2a2a;
+      --sidebar-text: #c9d1d1;
+      --sidebar-active: #2a5a5a;
+      --text: #2e2e2e;
+      --text-light: #6b6b6b;
+      --gray: #e0e0e0;
+      --success: #2e7d32;
+      --danger: #c62828;
+      --warning: #ed6c02;
+      --info: #0288d1;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --sidebar-width: 260px;
+      --header-height: 64px;
+      --mobile-nav-height: 64px;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    /* ---------- Common ---------- */
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    input, select, textarea { font-family: inherit; }
+    .hidden { display: none !important; }
+    .flex { display: flex; align-items: center; }
+    .space-between { justify-content: space-between; }
+    .gap-8 { gap: 8px; }
+    .gap-12 { gap: 12px; }
+    .text-small { font-size: 0.8rem; color: var(--text-light); }
+    .badge {
+      background: var(--accent);
+      color: #1e1e1e;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 30px;
+      line-height: 1.4;
+    }
+
+    /* ---------- Login Screen ---------- */
+    #loginScreen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1e3c3c 0%, #2a5a5a 100%);
+      padding: 20px;
+    }
+    .login-card {
+      background: white;
+      border-radius: 24px;
+      padding: 36px 28px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.25);
+      animation: pop 0.4s ease;
+    }
+    @keyframes pop { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .login-card h1 {
+      font-size: 1.8rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+      text-align: center;
+    }
+    .login-card h1 span { color: var(--accent); }
+    .login-card .subtitle {
+      text-align: center;
+      color: var(--text-light);
+      font-size: 0.85rem;
+      margin-bottom: 28px;
+    }
+    .login-card .form-group { margin-bottom: 16px; }
+    .login-card label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .login-card input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--gray);
+      border-radius: 30px;
+      font-size: 0.9rem;
+      background: #fafafa;
+      transition: 0.15s;
+    }
+    .login-card input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: white;
+    }
+    .login-card .btn-primary {
+      background: var(--primary);
+      color: white;
+      padding: 14px;
+      border-radius: 30px;
+      font-weight: 600;
+      width: 100%;
+      font-size: 1rem;
+      transition: 0.2s;
+      margin-top: 8px;
+    }
+    .login-card .btn-primary:hover { background: var(--primary-light); }
+    .login-error { color: var(--danger); font-size: 0.8rem; margin-top: 12px; text-align: center; min-height: 18px; }
+
+    /* ---------- App Layout ---------- */
+    #appContainer {
+      display: none;
+      min-height: 100vh;
+    }
+    #appContainer.active { display: flex; }
+
+    /* ---------- Sidebar (Desktop) ---------- */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+    .sidebar-header {
+      padding: 20px 24px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: white;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-header span { color: var(--accent); }
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 0;
+    }
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 24px;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: 0.15s;
+      border-left: 3px solid transparent;
+    }
+    .sidebar-nav a i { width: 20px; text-align: center; font-size: 1.05rem; }
+    .sidebar-nav a:hover { background: rgba(255,255,255,0.05); color: white; }
+    .sidebar-nav a.active {
+      background: rgba(255,255,255,0.08);
+      color: white;
+      border-left-color: var(--accent);
+    }
+    .sidebar-logout {
+      padding: 16px 24px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-logout button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #ff8a80;
+      font-size: 0.9rem;
+      font-weight: 500;
+      width: 100%;
+      padding: 10px 0;
+    }
+
+    /* ---------- Main Content ---------- */
+    .main-content {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      padding: 24px;
+      min-height: 100vh;
+      transition: margin-left 0.3s ease;
+    }
+
+    /* ---------- Top Bar (Mobile) ---------- */
+    .top-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--header-height);
+      background: var(--card-bg);
+      padding: 0 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 90;
+    }
+    .top-bar .logo { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+    .top-bar .logo span { color: var(--accent); }
+    .top-bar .menu-toggle { font-size: 1.4rem; color: var(--primary); }
+    .top-bar .auth-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* ---------- Section ---------- */
+    .admin-section { display: none; animation: fade 0.2s ease; }
+    .admin-section.active { display: block; }
+    @keyframes fade { from { opacity: 0.6; } to { opacity: 1; } }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .section-header h2 { font-size: 1.5rem; font-weight: 600; color: var(--text); }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-weight: 500;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-sm {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      transition: 0.15s;
+    }
+    .btn-edit { background: var(--info); color: white; }
+    .btn-edit:hover { opacity: 0.85; }
+    .btn-delete { background: var(--danger); color: white; }
+    .btn-delete:hover { opacity: 0.85; }
+    .btn-save { background: var(--success); color: white; }
+    .btn-cancel { background: var(--gray); color: var(--text); }
+
+    /* ---------- Stats Cards ---------- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+    @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    .stat-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .stat-icon.products { background: #e8f5e9; color: #2e7d32; }
+    .stat-icon.orders { background: #fff3e0; color: #ed6c02; }
+    .stat-icon.users { background: #e3f2fd; color: #0288d1; }
+    .stat-icon.messages { background: #fce4ec; color: #c62828; }
+    .stat-info h3 { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+    .stat-info p { font-size: 0.8rem; color: var(--text-light); font-weight: 500; }
+
+    /* ---------- Tables ---------- */
+    .table-wrap {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      font-size: 0.85rem;
+    }
+    thead { background: #fafafa; }
+    th {
+      text-align: left;
+      padding: 14px 16px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--gray);
+    }
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f0f0f0;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafafa; }
+    .table-img {
+      width: 44px; height: 44px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #eee;
+    }
+    .table-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .status-select {
+      padding: 6px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--gray);
+      font-size: 0.78rem;
+      background: white;
+      cursor: pointer;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .status-Pending { background: #fff3e0; color: #ed6c02; }
+    .status-Confirmed { background: #e3f2fd; color: #0288d1; }
+    .status-Preparing { background: #fff8e1; color: #f57c00; }
+    .status-Shipped { background: #e8eaf6; color: #3949ab; }
+    .status-Delivered { background: #e8f5e9; color: #2e7d32; }
+    .status-Cancelled { background: #fce4ec; color: #c62828; }
+
+    /* ---------- Empty State ---------- */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-light);
+    }
+    .empty-state i { font-size: 3rem; margin-bottom: 12px; opacity: 0.35; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ---------- Modal ---------- */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: 0.2s;
+    }
+    .modal-overlay.show { opacity: 1; visibility: visible; }
+    .modal-content {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.2);
+      animation: pop 0.25s ease;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .modal-header h3 { font-size: 1.2rem; }
+    .close-modal { font-size: 1.6rem; color: var(--text-light); line-height: 1; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--gray);
+      border-radius: 12px;
+      font-size: 0.88rem;
+      background: #fafafa;
+      transition: 0.15s;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: white;
+    }
+    .form-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .form-actions .btn-primary { flex: 1; justify-content: center; }
+    .form-actions .btn-cancel {
+      flex: 1;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-weight: 500;
+      font-size: 0.88rem;
+    }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      z-index: 2000;
+      animation: toastIn 0.25s ease;
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+    /* ---------- Loading ---------- */
+    .loading-spinner {
+      width: 28px; height: 28px;
+      border: 3px solid #eee;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 24px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- Mobile Bottom Nav ---------- */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0;
+      width: 100%;
+      height: var(--mobile-nav-height);
+      background: var(--card-bg);
+      box-shadow: 0 -2px 16px rgba(0,0,0,0.06);
+      border-top: 1px solid var(--gray);
+      z-index: 200;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .mobile-nav a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      color: var(--text-light);
+      text-decoration: none;
+      padding: 6px 4px;
+      transition: 0.15s;
+      gap: 3px;
+    }
+    .mobile-nav a i { font-size: 1.2rem; }
+    .mobile-nav a.active { color: var(--primary); font-weight: 600; }
+
+    /* ---------- Sidebar Overlay (Mobile) ---------- */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      z-index: 99;
+    }
+    .sidebar-overlay.show { display: block; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1023px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding-top: calc(var(--header-height) + 16px); padding-bottom: calc(var(--mobile-nav-height) + 16px); }
+      .top-bar { display: flex; }
+      .mobile-nav { display: flex; }
+      .sidebar-overlay.show { display: block; }
+    }
+    @media (min-width: 1024px) {
+      .sidebar { transform: translateX(0) !important; }
+    }
+
+    /* ---------- Scrollbar ---------- */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c0c0c0; border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <h1>Thrifted <span>Corner</span></h1>
+      <p class="subtitle">Admin Dashboard Login</p>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="adminEmail" placeholder="admin@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="adminPassword" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" id="adminLoginBtn">Sign In</button>
+      <p class="login-error" id="loginError"></p>
+    </div>
+  </div>
+
+  <!-- APP CONTAINER -->
+  <div id="appContainer">
+
+    <!-- SIDEBAR OVERLAY -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">Thrifted <span>Corner</span></div>
+      <nav class="sidebar-nav">
+        <a href="#dashboard" data-nav="dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="#products" data-nav="products"><i class="fas fa-box"></i> Products</a>
+        <a href="#orders" data-nav="orders"><i class="fas fa-shopping-bag"></i> Orders</a>
+        <a href="#slider" data-nav="slider"><i class="fas fa-images"></i> Slider</a>
+        <a href="#messages" data-nav="messages"><i class="fas fa-envelope"></i> Messages</a>
+      </nav>
+      <div class="sidebar-logout">
+        <button id="sidebarLogoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </aside>
+
+    <!-- TOP BAR (MOBILE) -->
+    <div class="top-bar">
+      <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+      <div class="logo">Thrifted <span>Corner</span></div>
+      <div class="auth-dot"></div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- DASHBOARD -->
+      <section id="dashboard" class="admin-section active">
+        <div class="section-header"><h2>Dashboard</h2></div>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card">
+            <div class="stat-icon products"><i class="fas fa-box"></i></div>
+            <div class="stat-info"><h3 id="statProducts">0</h3><p>Products</p></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orders"><i class="fas fa-shopping-bag"></i></div>
+            <div class="stat-info"><h3 id="statOrders">0</h3><p>Orders</p></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon users"><i class="fas fa-users"></i></div>
+            <div class="stat-info"><h3 id="statUsers">0</h3><p>Users</p></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon messages"><i class="fas fa-envelope"></i></div>
+            <div class="stat-info"><h3 id="statMessages">0</h3><p>Messages</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section id="products" class="admin-section">
+        <div class="section-header">
+          <h2>Products</h2>
+          <button class="btn-primary" id="addProductBtn"><i class="fas fa-plus"></i> Add Product</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Description</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody"></tbody>
+          </table>
+        </div>
+        <div id="productsEmpty" class="empty-state hidden"><i class="fas fa-box-open"></i><p>No products yet. Click "Add Product" to create one.</p></div>
+      </section>
+
+      <!-- ORDERS -->
+      <section id="orders" class="admin-section">
+        <div class="section-header"><h2>Orders</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th><th>Customer</th><th>Phone</th><th>Email</th>
+                <th>Address</th><th>Date</th><th>Total</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+        <div id="ordersEmpty" class="empty-state hidden"><i class="fas fa-shopping-bag"></i><p>No orders yet.</p></div>
+      </section>
+
+      <!-- SLIDER -->
+      <section id="slider" class="admin-section">
+        <div class="section-header">
+          <h2>Slider Images</h2>
+          <button class="btn-primary" id="addSliderBtn"><i class="fas fa-plus"></i> Add Image</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Preview</th><th>Image URL</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="sliderTableBody"></tbody>
+          </table>
+        </div>
+        <div id="sliderEmpty" class="empty-state hidden"><i class="fas fa-images"></i><p>No slider images. Add one to get started.</p></div>
+      </section>
+
+      <!-- MESSAGES -->
+      <section id="messages" class="admin-section">
+        <div class="section-header"><h2>Contact Messages</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Name</th><th>Email</th><th>Message</th></tr>
+            </thead>
+            <tbody id="messagesTableBody"></tbody>
+          </table>
+        </div>
+        <div id="messagesEmpty" class="empty-state hidden"><i class="fas fa-envelope-open"></i><p>No messages yet.</p></div>
+      </section>
+
+    </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="mobile-nav">
+      <a href="#dashboard" data-nav="dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="#products" data-nav="products"><i class="fas fa-box"></i> Products</a>
+      <a href="#orders" data-nav="orders"><i class="fas fa-shopping-bag"></i> Orders</a>
+      <a href="#slider" data-nav="slider"><i class="fas fa-images"></i> Slider</a>
+      <a href="#messages" data-nav="messages"><i class="fas fa-envelope"></i> Messages</a>
+    </nav>
+
+  </div>
+
+  <!-- PRODUCT MODAL -->
+  <div class="modal-overlay" id="productModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="productModalTitle">Add Product</h3>
+        <button class="close-modal" id="closeProductModal">&times;</button>
+      </div>
+      <input type="hidden" id="editProductId">
+      <div class="form-group"><label>Product Name</label><input type="text" id="productName"></div>
+      <div class="form-group"><label>Category</label><input type="text" id="productCategory"></div>
+      <div class="form-group"><label>Price</label><input type="number" step="0.01" id="productPrice"></div>
+      <div class="form-group"><label>Description</label><textarea id="productDescription" rows="3"></textarea></div>
+      <div class="form-group"><label>Image URL</label><input type="url" id="productImageUrl"></div>
+      <div class="form-actions">
+        <button class="btn-primary" id="saveProductBtn">Save</button>
+        <button class="btn-cancel" id="cancelProductBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDER MODAL -->
+  <div class="modal-overlay" id="sliderModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Add Slider Image</h3>
+        <button class="close-modal" id="closeSliderModal">&times;</button>
+      </div>
+      <div class="form-group"><label>Image URL</label><input type="url" id="sliderImageUrl" placeholder="https://..."></div>
+      <div class="form-actions">
+        <button class="btn-primary" id="saveSliderBtn">Add Image</button>
+        <button class="btn-cancel" id="cancelSliderBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-content" style="max-width: 360px;">
+      <div class="modal-header"><h3>Confirm</h3></div>
+      <p id="confirmMessage" style="font-size: 0.9rem; line-height: 1.6;"></p>
+      <div class="form-actions">
+        <button class="btn-primary" id="confirmYesBtn" style="background: var(--danger);">Delete</button>
+        <button class="btn-cancel" id="confirmNoBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer"></div>
+
+  <!-- ========== FIREBASE MODULAR SDK ========== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+    import { getDatabase, ref, set, get, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+    // Firebase configuration — THRIFTED CORNER
+    const firebaseConfig = {
+      apiKey: "AIzaSyCcA97YlyKakDpj9kHKrcVoyoChINGM38Q",
+      authDomain: "thrifted-corner-3b889.firebaseapp.com",
+      databaseURL: "https://thrifted-corner-3b889-default-rtdb.firebaseio.com",
+      projectId: "thrifted-corner-3b889",
+      storageBucket: "thrifted-corner-3b889.firebasestorage.app",
+      messagingSenderId: "918521811651",
+      appId: "1:918521811651:web:47a4e6f17f9f8d53f20876"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    // ---------- DOM REFS ----------
+    const $ = id => document.getElementById(id);
+    const loginScreen = $('loginScreen');
+    const appContainer = $('appContainer');
+    const loginError = $('loginError');
+    const toastContainer = $('toastContainer');
+    const sidebar = $('sidebar');
+    const sidebarOverlay = $('sidebarOverlay');
+    const menuToggle = $('menuToggle');
+
+    // State
+    let currentUser = null;
+    let products = {};
+    let orders = {};
+    let users = {};
+    let messages = {};
+    let sliderImages = {};
+    let confirmCallback = null;
+
+    // ---------- UTILITY ----------
+    function showToast(msg) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = msg;
+      toastContainer.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+    function formatPrice(v) { return '$' + Number(v || 0).toFixed(2); }
+    function formatDate(ts) {
+      if (!ts) return '—';
+      return new Date(ts).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    function openConfirm(msg, cb) {
+      $('confirmMessage').textContent = msg;
+      confirmCallback = cb;
+      $('confirmModal').classList.add('show');
+    }
+    $('confirmYesBtn').onclick = () => { if (confirmCallback) confirmCallback(); $('confirmModal').classList.remove('show'); confirmCallback = null; };
+    $('confirmNoBtn').onclick = () => { $('confirmModal').classList.remove('show'); confirmCallback = null; };
+
+    // ---------- AUTH ----------
+    $('adminLoginBtn').onclick = async () => {
+      const email = $('adminEmail').value.trim();
+      const pass = $('adminPassword').value;
+      loginError.textContent = '';
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        loginError.textContent = e.message;
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        loginScreen.style.display = 'none';
+        appContainer.classList.add('active');
+        $('adminPassword').value = '';
+        $('loginError').textContent = '';
+        loadAllData();
+        const route = window.location.hash.replace('#', '') || 'dashboard';
+        navigateAdmin(route);
+      } else {
+        loginScreen.style.display = 'flex';
+        appContainer.classList.remove('active');
+        // Clear data
+        products = {}; orders = {}; users = {}; messages = {}; sliderImages = {};
+      }
+    });
+
+    // Sidebar logout
+    $('sidebarLogoutBtn').onclick = () => signOut(auth);
+
+    // ---------- DATA LOADING ----------
+    function loadAllData() {
+      // Products
+      onValue(ref(db, 'products'), (snap) => {
+        products = snap.val() || {};
+        renderProducts();
+        updateStats();
+      });
+      // Orders
+      onValue(ref(db, 'orders'), (snap) => {
+        orders = snap.val() || {};
+        renderOrders();
+        updateStats();
+      });
+      // Users
+      onValue(ref(db, 'users'), (snap) => {
+        users = snap.val() || {};
+        updateStats();
+      });
+      // Messages
+      onValue(ref(db, 'messages'), (snap) => {
+        messages = snap.val() || {};
+        renderMessages();
+        updateStats();
+      });
+      // Slider
+      onValue(ref(db, 'sliderImages'), (snap) => {
+        sliderImages = snap.val() || {};
+        renderSlider();
+      });
+    }
+
+    function updateStats() {
+      $('statProducts').textContent = Object.keys(products).length;
+      let orderCount = 0;
+      Object.values(orders).forEach(userOrders => {
+        orderCount += Object.keys(userOrders || {}).length;
+      });
+      $('statOrders').textContent = orderCount;
+      $('statUsers').textContent = Object.keys(users).length;
+      $('statMessages').textContent = Object.keys(messages).length;
+    }
+
+    // ---------- NAVIGATION ----------
+    function navigateAdmin(route) {
+      document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+      const target = $(route);
+      if (target) target.classList.add('active');
+      // sidebar + mobile nav
+      document.querySelectorAll('[data-nav]').forEach(a => {
+        a.classList.toggle('active', a.dataset.nav === route);
+      });
+      window.location.hash = route;
+      // close mobile sidebar
+      sidebar.classList.remove('open');
+      sidebarOverlay.classList.remove('show');
+    }
+    document.querySelectorAll('[data-nav]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const route = link.dataset.nav;
+        navigateAdmin(route);
+      });
+    });
+    window.addEventListener('hashchange', () => {
+      const route = window.location.hash.replace('#', '') || 'dashboard';
+      if (currentUser) navigateAdmin(route);
+    });
+
+    // Mobile sidebar toggle
+    menuToggle.onclick = () => {
+      sidebar.classList.add('open');
+      sidebarOverlay.classList.add('show');
+    };
+    sidebarOverlay.onclick = () => {
+      sidebar.classList.remove('open');
+      sidebarOverlay.classList.remove('show');
+    };
+
+    // ---------- PRODUCTS ----------
+    function renderProducts() {
+      const tbody = $('productsTableBody');
+      const empty = $('productsEmpty');
+      const list = Object.entries(products);
+      if (!list.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = list.map(([id, p]) => `
+        <tr>
+          <td><img class="table-img" src="${p.imageUrl || ''}" alt="" onerror="this.src='https://via.placeholder.com/44?text=No+Img'"></td>
+          <td><strong>${p.name || '—'}</strong></td>
+          <td>${p.category || '—'}</td>
+          <td>${formatPrice(p.price)}</td>
+          <td style="max-width:180px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.description || '—'}</td>
+          <td>
+            <div class="table-actions">
+              <button class="btn-sm btn-edit" onclick="window.editProduct('${id}')"><i class="fas fa-edit"></i></button>
+              <button class="btn-sm btn-delete" onclick="window.deleteProduct('${id}')"><i class="fas fa-trash"></i></button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Add / Edit product modal
+    $('addProductBtn').onclick = () => {
+      $('productModalTitle').textContent = 'Add Product';
+      $('editProductId').value = '';
+      $('productName').value = '';
+      $('productCategory').value = '';
+      $('productPrice').value = '';
+      $('productDescription').value = '';
+      $('productImageUrl').value = '';
+      $('productModal').classList.add('show');
+    };
+    $('closeProductModal').onclick = () => $('productModal').classList.remove('show');
+    $('cancelProductBtn').onclick = () => $('productModal').classList.remove('show');
+
+    $('saveProductBtn').onclick = async () => {
+      const id = $('editProductId').value;
+      const data = {
+        name: $('productName').value.trim(),
+        category: $('productCategory').value.trim(),
+        price: parseFloat($('productPrice').value) || 0,
+        description: $('productDescription').value.trim(),
+        imageUrl: $('productImageUrl').value.trim()
+      };
+      if (!data.name) { showToast('Product name required'); return; }
+      try {
+        if (id) {
+          await update(ref(db, `products/${id}`), data);
+          showToast('Product updated');
+        } else {
+          const newRef = push(ref(db, 'products'));
+          await set(newRef, data);
+          showToast('Product added');
+        }
+        $('productModal').classList.remove('show');
+      } catch (e) {
+        showToast('Error: ' + e.message);
+      }
+    };
+
+    window.editProduct = (id) => {
+      const p = products[id];
+      if (!p) return;
+      $('productModalTitle').textContent = 'Edit Product';
+      $('editProductId').value = id;
+      $('productName').value = p.name || '';
+      $('productCategory').value = p.category || '';
+      $('productPrice').value = p.price || '';
+      $('productDescription').value = p.description || '';
+      $('productImageUrl').value = p.imageUrl || '';
+      $('productModal').classList.add('show');
+    };
+
+    window.deleteProduct = (id) => {
+      const p = products[id];
+      if (!p) return;
+      openConfirm(`Delete product "${p.name}"? This cannot be undone.`, async () => {
+        await remove(ref(db, `products/${id}`));
+        showToast('Product deleted');
+      });
+    };
+
+    // ---------- ORDERS ----------
+    function renderOrders() {
+      const tbody = $('ordersTableBody');
+      const empty = $('ordersEmpty');
+      // Flatten orders: { userId: { orderId: {...} } } -> [ {userId, orderId, ...} ]
+      const flatOrders = [];
+      Object.entries(orders).forEach(([userId, userOrders]) => {
+        Object.entries(userOrders || {}).forEach(([orderId, order]) => {
+          flatOrders.push({ userId, orderId, ...order });
+        });
+      });
+      if (!flatOrders.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      // Sort newest first
+      flatOrders.sort((a, b) => (b.date || 0) - (a.date || 0));
+      tbody.innerHTML = flatOrders.map(o => `
+        <tr>
+          <td><strong>#${o.orderId.slice(-6)}</strong></td>
+          <td>${o.username || '—'}</td>
+          <td>${o.phoneNumber || '—'}</td>
+          <td>${o.userEmail || '—'}</td>
+          <td style="max-width:180px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${o.shippingAddress || '—'}</td>
+          <td>${formatDate(o.date)}</td>
+          <td>${formatPrice(o.totalAmount)}</td>
+          <td>
+            <select class="status-select" onchange="window.updateOrderStatus('${o.userId}','${o.orderId}', this.value)">
+              ${['Pending','Confirmed','Preparing','Shipped','Delivered','Cancelled'].map(s =>
+                `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`
+              ).join('')}
+            </select>
+          </td>
+          <td>
+            <button class="btn-sm btn-delete" onclick="window.deleteOrder('${o.userId}','${o.orderId}')"><i class="fas fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.updateOrderStatus = async (userId, orderId, status) => {
+      try {
+        await update(ref(db, `orders/${userId}/${orderId}`), { status });
+        showToast('Status updated');
+      } catch (e) { showToast('Error: ' + e.message); }
+    };
+
+    window.deleteOrder = (userId, orderId) => {
+      openConfirm(`Delete order #${orderId.slice(-6)} permanently?`, async () => {
+        await remove(ref(db, `orders/${userId}/${orderId}`));
+        showToast('Order deleted');
+      });
+    };
+
+    // ---------- SLIDER ----------
+    function renderSlider() {
+      const tbody = $('sliderTableBody');
+      const empty = $('sliderEmpty');
+      const list = Object.entries(sliderImages);
+      if (!list.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = list.map(([id, s]) => `
+        <tr>
+          <td><img class="table-img" src="${s.downloadURL || ''}" alt="" onerror="this.src='https://via.placeholder.com/44?text=No+Img'"></td>
+          <td style="max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.downloadURL || '—'}</td>
+          <td>
+            <button class="btn-sm btn-delete" onclick="window.deleteSliderImage('${id}')"><i class="fas fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    $('addSliderBtn').onclick = () => {
+      $('sliderImageUrl').value = '';
+      $('sliderModal').classList.add('show');
+    };
+    $('closeSliderModal').onclick = () => $('sliderModal').classList.remove('show');
+    $('cancelSliderBtn').onclick = () => $('sliderModal').classList.remove('show');
+
+    $('saveSliderBtn').onclick = async () => {
+      const url = $('sliderImageUrl').value.trim();
+      if (!url) { showToast('Image URL required'); return; }
+      try {
+        const newRef = push(ref(db, 'sliderImages'));
+        await set(newRef, { downloadURL: url });
+        showToast('Slider image added');
+        $('sliderModal').classList.remove('show');
+      } catch (e) { showToast('Error: ' + e.message); }
+    };
+
+    window.deleteSliderImage = (id) => {
+      openConfirm('Delete this slider image?', async () => {
+        await remove(ref(db, `sliderImages/${id}`));
+        showToast('Slider image deleted');
+      });
+    };
+
+    // ---------- MESSAGES ----------
+    function renderMessages() {
+      const tbody = $('messagesTableBody');
+      const empty = $('messagesEmpty');
+      const list = Object.entries(messages);
+      if (!list.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      // Sort by date descending
+      list.sort((a, b) => (b[1].date || 0) - (a[1].date || 0));
+      tbody.innerHTML = list.map(([id, m]) => `
+        <tr>
+          <td>${formatDate(m.date)}</td>
+          <td><strong>${m.name || '—'}</strong></td>
+          <td>${m.email || '—'}</td>
+          <td style="max-width:300px; word-break:break-word;">${m.message || '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ---------- MODAL CLOSE ON OVERLAY CLICK ----------
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('show');
+      });
+    });
+
+    // ---------- INITIAL ROUTE ----------
+    if (window.location.hash) {
+      const route = window.location.hash.replace('#', '');
+      if (['dashboard', 'products', 'orders', 'slider', 'messages'].includes(route)) {
+        // handled after auth
+      }
+    }
+  </script>
+</body>
+</html>
