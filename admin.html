@@ -271,6 +271,19 @@
     .btn-save { background: var(--success); color: white; }
     .btn-cancel { background: var(--gray); color: var(--text); }
 
+    /* ---------- Demo Banner (new — used only by Payment Settings section) ---------- */
+    .demo-banner {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      color: #856404;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .demo-banner strong { color: #6b4f00; }
+
     /* ---------- Stats Cards ---------- */
     .stats-grid {
       display: grid;
@@ -435,6 +448,14 @@
       border-color: var(--primary);
       background: white;
     }
+    .form-group input[type="checkbox"] {
+      width: auto;
+      padding: 0;
+      border: initial;
+      border-radius: initial;
+      background: initial;
+      accent-color: var(--primary);
+    }
     .form-actions { display: flex; gap: 10px; margin-top: 20px; }
     .form-actions .btn-primary { flex: 1; justify-content: center; }
     .form-actions .btn-cancel {
@@ -571,6 +592,8 @@
         <a href="#orders" data-nav="orders"><i class="fas fa-shopping-bag"></i> Orders</a>
         <a href="#slider" data-nav="slider"><i class="fas fa-images"></i> Slider</a>
         <a href="#messages" data-nav="messages"><i class="fas fa-envelope"></i> Messages</a>
+        <!-- NEW: Payment Settings (demo only). Accessible via sidebar only — not in mobile bottom nav. -->
+        <a href="#paymentSettings" data-nav="paymentSettings"><i class="fas fa-credit-card"></i> Payment Settings</a>
       </nav>
       <div class="sidebar-logout">
         <button id="sidebarLogoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
@@ -677,9 +700,62 @@
         <div id="messagesEmpty" class="empty-state hidden"><i class="fas fa-envelope-open"></i><p>No messages yet.</p></div>
       </section>
 
+      <!-- PAYMENT SETTINGS (DEMO ONLY — in-memory, no Firebase writes) -->
+      <section id="paymentSettings" class="admin-section">
+        <div class="section-header">
+          <h2>Payment Settings <span class="badge" style="background: var(--warning); color: #fff;">DEMO ONLY</span></h2>
+        </div>
+
+        <div class="demo-banner">
+          <strong>DEMO ONLY.</strong>
+          These settings are kept <strong>in this browser tab's memory only</strong>.
+          They are <strong>never saved to Firebase</strong>, are reset on page reload,
+          and are <strong>not access-controlled</strong>.
+          Do not use for real orders or real customer data.
+        </div>
+
+        <div class="table-wrap" style="padding: 20px; max-width: 520px;">
+          <div class="form-group">
+            <label for="demoCodEnabled">Enable Cash on Delivery (COD)</label>
+            <input type="checkbox" id="demoCodEnabled" checked>
+          </div>
+          <div class="form-group">
+            <label for="demoCodCharge">COD Extra Charge (₹)</label>
+            <input type="number" id="demoCodCharge" value="40" min="0" step="1">
+            <small class="text-small" style="display:block; margin-top:4px;">Default ₹40. Demo only — not saved.</small>
+          </div>
+          <div class="form-group">
+            <label for="demoMinOrder">Minimum Order Amount (₹)</label>
+            <input type="number" id="demoMinOrder" value="0" min="0" step="1">
+          </div>
+          <div class="form-group">
+            <label for="demoMaxOrder">Maximum Order Amount (₹)</label>
+            <input type="number" id="demoMaxOrder" value="100000" min="0" step="1">
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" id="demoSaveBtn">Apply (Demo — not saved)</button>
+            <button class="btn-cancel" id="demoResetBtn">Reset to defaults</button>
+          </div>
+          <p id="demoSettingsMsg" class="text-small" style="margin-top: 10px; min-height: 18px;"></p>
+        </div>
+
+        <div class="table-wrap" style="padding: 20px; max-width: 520px; margin-top: 16px;">
+          <h3 style="font-size: 1rem; margin-bottom: 10px;">Checkout Preview (example cart: ₹500)</h3>
+          <div class="flex space-between" style="margin-bottom: 6px;">
+            <span>Item Total</span><span id="demoPreviewSubtotal">₹500.00</span>
+          </div>
+          <div class="flex space-between" style="margin-bottom: 6px;">
+            <span>COD Fee</span><span id="demoPreviewFee">₹40.00</span>
+          </div>
+          <div class="flex space-between" style="font-weight: 700; margin-top: 8px; font-size: 1.05rem;">
+            <span>Grand Total</span><span id="demoPreviewTotal">₹540.00</span>
+          </div>
+        </div>
+      </section>
+
     </main>
 
-    <!-- MOBILE BOTTOM NAV -->
+    <!-- MOBILE BOTTOM NAV (unchanged — Payment Settings accessible via hamburger sidebar only) -->
     <nav class="mobile-nav">
       <a href="#dashboard" data-nav="dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
       <a href="#products" data-nav="products"><i class="fas fa-box"></i> Products</a>
@@ -780,6 +856,23 @@
     let sliderImages = {};
     let confirmCallback = null;
 
+    // ---------- DEMO PAYMENT SETTINGS STATE (in-memory only) ----------
+    // Intentionally NOT persisted to Firebase. Reset on page reload.
+    // This is a UI demo; there is no server validation and no access control.
+    let demoPaymentSettings = {
+      codEnabled: true,
+      codCharge: 40,
+      minOrderAmount: 0,
+      maxOrderAmount: 100000
+    };
+    const DEMO_PAYMENT_DEFAULTS = {
+      codEnabled: true,
+      codCharge: 40,
+      minOrderAmount: 0,
+      maxOrderAmount: 100000
+    };
+    const DEMO_EXAMPLE_SUBTOTAL = 500;
+
     // ---------- UTILITY ----------
     function showToast(msg) {
       const toast = document.createElement('div');
@@ -788,10 +881,17 @@
       toastContainer.appendChild(toast);
       setTimeout(() => toast.remove(), 3000);
     }
+    // NOTE: formatPrice() intentionally unchanged to preserve existing
+    // product/order display format (do not convert to ₹ globally).
     function formatPrice(v) { return '$' + Number(v || 0).toFixed(2); }
     function formatDate(ts) {
       if (!ts) return '—';
       return new Date(ts).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    // Local-only INR formatter used exclusively by the demo payment preview.
+    // Does NOT replace or affect formatPrice().
+    function demoFormatINR(v) {
+      return '₹' + Number(v || 0).toFixed(2);
     }
     function openConfirm(msg, cb) {
       $('confirmMessage').textContent = msg;
@@ -1128,6 +1228,73 @@
       `).join('');
     }
 
+    // ---------- PAYMENT SETTINGS (DEMO ONLY) ----------
+    // All demo state lives in `demoPaymentSettings` (in-memory). No Firebase reads
+    // or writes are performed by any function in this block. Reload resets state.
+    function renderDemoPaymentForm() {
+      $('demoCodEnabled').checked = demoPaymentSettings.codEnabled;
+      $('demoCodCharge').value = demoPaymentSettings.codCharge;
+      $('demoMinOrder').value = demoPaymentSettings.minOrderAmount;
+      $('demoMaxOrder').value = demoPaymentSettings.maxOrderAmount;
+      $('demoSettingsMsg').textContent = '';
+      updateDemoPreview();
+    }
+
+    function updateDemoPreview() {
+      const subtotal = DEMO_EXAMPLE_SUBTOTAL;
+      const fee = demoPaymentSettings.codEnabled ? demoPaymentSettings.codCharge : 0;
+      const total = subtotal + fee;
+      $('demoPreviewSubtotal').textContent = demoFormatINR(subtotal);
+      $('demoPreviewFee').textContent = demoPaymentSettings.codEnabled ? demoFormatINR(fee) : '₹0.00 (COD disabled)';
+      $('demoPreviewTotal').textContent = demoFormatINR(total);
+    }
+
+    function applyDemoPaymentSettings() {
+      const charge = Number($('demoCodCharge').value);
+      const minOrder = Number($('demoMinOrder').value);
+      const maxOrder = Number($('demoMaxOrder').value);
+
+      if (!isFinite(charge) || charge < 0) {
+        $('demoSettingsMsg').textContent = 'COD charge must be a non-negative number.';
+        return;
+      }
+      if (!isFinite(minOrder) || minOrder < 0) {
+        $('demoSettingsMsg').textContent = 'Minimum order must be a non-negative number.';
+        return;
+      }
+      if (!isFinite(maxOrder) || maxOrder < 0) {
+        $('demoSettingsMsg').textContent = 'Maximum order must be a non-negative number.';
+        return;
+      }
+      if (maxOrder < minOrder) {
+        $('demoSettingsMsg').textContent = 'Maximum order must be greater than or equal to minimum order.';
+        return;
+      }
+
+      demoPaymentSettings = {
+        codEnabled: $('demoCodEnabled').checked,
+        codCharge: charge,
+        minOrderAmount: minOrder,
+        maxOrderAmount: maxOrder
+      };
+      $('demoSettingsMsg').textContent = 'Applied (demo only — not saved to Firebase).';
+      updateDemoPreview();
+      showToast('Applied (demo only — not saved)');
+    }
+
+    function resetDemoPaymentForm() {
+      demoPaymentSettings = { ...DEMO_PAYMENT_DEFAULTS };
+      renderDemoPaymentForm();
+      $('demoSettingsMsg').textContent = 'Reset to defaults (₹40 COD charge).';
+      showToast('Reset to defaults');
+    }
+
+    $('demoSaveBtn').onclick = applyDemoPaymentSettings;
+    $('demoResetBtn').onclick = resetDemoPaymentForm;
+
+    // Render demo form once on load so the section is populated when first opened.
+    renderDemoPaymentForm();
+
     // ---------- MODAL CLOSE ON OVERLAY CLICK ----------
     document.querySelectorAll('.modal-overlay').forEach(overlay => {
       overlay.addEventListener('click', (e) => {
@@ -1138,7 +1305,7 @@
     // ---------- INITIAL ROUTE ----------
     if (window.location.hash) {
       const route = window.location.hash.replace('#', '');
-      if (['dashboard', 'products', 'orders', 'slider', 'messages'].includes(route)) {
+      if (['dashboard', 'products', 'orders', 'slider', 'messages', 'paymentSettings'].includes(route)) {
         // handled after auth
       }
     }
