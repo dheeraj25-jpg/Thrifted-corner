@@ -568,7 +568,7 @@
       <h2 class="section-title">Your Cart</h2>
       <div id="cartItemsContainer"></div>
       <div id="cartSummary" class="cart-summary hidden">
-        <div class="flex space-between"><span>Total</span><span class="cart-total" id="cartTotal">$0</span></div>
+        <div class="flex space-between"><span>Total</span><span class="cart-total" id="cartTotal">₹0</span></div>
         <button class="btn-primary" id="checkoutBtn" style="margin-top:12px;">Proceed to Checkout</button>
       </div>
       <div id="cartEmpty" class="empty-state hidden"><i class="fas fa-shopping-bag"></i><p>Your cart is empty</p></div>
@@ -738,7 +738,8 @@
       toastContainer.appendChild(toast);
       setTimeout(() => { toast.remove(); }, 3000);
     }
-    function formatPrice(val) { return '$' + Number(val).toFixed(2); }
+    // CHANGED: Currency now uses Indian Rupee (₹)
+    function formatPrice(val) { return '₹' + Number(val).toFixed(2); }
     function formatDate(ts) { return new Date(ts).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); }
 
     // ---------- ROUTING ----------
